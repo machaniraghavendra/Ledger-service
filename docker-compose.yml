@@ -1,0 +1,29 @@
+services:
+  h2:
+    build: ./docker/h2
+    volumes:
+      - h2-data:/data
+    ports:
+      - "9092:9092"          # optional: lets you inspect the DB from your host with the H2 console/driver
+    healthcheck:
+      test: ["CMD-SHELL", "bash -c 'echo > /dev/tcp/localhost/9092'"]
+      interval: 3s
+      timeout: 3s
+      retries: 20
+
+  ledger:
+    build: .
+    depends_on:
+      h2:
+        condition: service_healthy
+    environment:
+      DB_URL: jdbc:h2:tcp://h2:9092/ledger
+      DB_USER: sa
+      DB_PASSWORD: sa
+      WEBHOOK_SECRET: ${WEBHOOK_SECRET:-dev-shared-secret-change-me}
+    ports:
+      - "8080:8080"
+    restart: on-failure
+
+volumes:
+  h2-data:

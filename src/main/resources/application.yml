@@ -1,0 +1,29 @@
+spring:
+  application:
+    name: ledger-service
+  datasource:
+    # Docker: jdbc:h2:tcp://h2:9092/ledger (H2 server container). Local/tests: in-memory H2.
+    url: ${BD_URL:jdbc:h2:file:/data/ledger}
+    username: ${DB_USER:sa}
+    password: ${DB_PASSWORD:sa}
+  jpa:
+    open-in-view: false
+    hibernate:
+      ddl-auto: update        # schema is owned by Flyway, never by Hibernate
+    properties:
+      hibernate:
+        jdbc.time_zone: UTC
+  h2:
+    console:
+      enabled: true
+server:
+  port: 8080
+
+webhook:
+  secret: ${WEBHOOK_SECRET:dev-shared-secret-change-me}
+  currency: INR
+  replay:
+    enabled: true
+    interval-ms: 30000
+    min-age-seconds: 10     # do not replay rows an in-flight request may still be handling
+    max-attempts: 10
