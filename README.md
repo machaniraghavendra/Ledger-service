@@ -1,6 +1,6 @@
 # Multi-Tenant Accounting Ledger Service
 
-Spring Boot 3.2 · Java 17 · Spring Data JPA / Hibernate 6 · Flyway · H2 (server mode in Docker)
+Spring Boot 3.2 · Java 17 · Spring Data JPA / Hibernate 6 · H2 (server mode in Docker)
 
 A small backend that stores double-entry **journal entries** for many separate businesses (**tenants**), guarantees the books always balance, never creates a duplicate entry when a request is retried, keeps tenants apart even when a developer forgets about tenants, and books payments announced by a payment provider's webhook.
 
@@ -19,7 +19,7 @@ This builds and starts two containers:
 | Container | What it is | Port |
 |-----------|-----------|------|
 | `h2`      | H2 database server (TCP mode), data kept in the `h2-data` volume | 9092 |
-| `ledger`  | the Spring Boot service; waits for `h2` to be healthy, then Flyway creates the schema | 8080 |
+| `ledger`  | the Spring Boot service; waits for `h2` to be healthy | 8080 |
 
 The first run takes a few minutes (Maven downloads dependencies). Use `docker compose up --build` after changing code. Stop with `Ctrl+C`; `docker compose down -v` also deletes the database volume.
 
@@ -27,7 +27,7 @@ Requirements for this option: Docker with Compose v2. Nothing else.
 
 ### Option B: without Docker (one command)
 
-Requirements: **JDK 17+** and **Maven 3.8+**. No database install is needed: the service starts with an **in-memory H2 database** by default, and Flyway creates the schema on startup.
+Requirements: **JDK 17+** and **Maven 3.8+**. No database install is needed: the service starts with an **in-memory H2 database** by default.
 
 ```bash
 mvn spring-boot:run
@@ -360,7 +360,7 @@ docker-compose.yml          h2 + ledger
 Dockerfile                  builds the service jar
 docker/h2/Dockerfile        H2 TCP server (version pinned to match pom.xml)
 scripts/                    demo.sh, send-webhook.sh (signed request builder)
-src/main/resources/         application.yml, db/migration/V1__init.sql (Flyway)
+src/main/resources/         application.yml
 src/main/java/com/acme/ledger/
   config/   tenant/   error/   domain/   repo/   service/   web/
 src/test/java/com/acme/ledger/
